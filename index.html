@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅プラン"><title>みんなの旅プラン</title>
+<style>
+:root{--p:#4f46e5;--p2:#06b6d4;--bg:#f4f5fb;--tx:#1f2340;--mu:#7b809a;--card:#fff;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--tx);padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.hero{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:calc(20px + env(safe-area-inset-top)) 20px 56px;border-radius:0 0 28px 28px}
+.hero h1{margin:0;font-size:22px}.hero small{opacity:.85}
+.count{display:inline-block;margin-top:10px;background:#ffffff30;padding:4px 12px;border-radius:20px;font-size:13px}
+main{max-width:640px;margin:-36px auto 0;padding:0 14px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 4px 18px #4f46e51a}
+.card h3{margin:0 0 10px;font-size:16px}
+input{width:100%;padding:12px;border:1.5px solid #e3e5f0;border-radius:12px;font-size:16px;margin:4px 0;background:#fafbff;color:var(--tx)}
+input:focus{outline:none;border-color:var(--p)}
+.row{display:flex;gap:8px}.row>*{flex:1}.row .w{flex:0 0 74px}
+button{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;cursor:pointer}
+button:active{transform:scale(.97)}
+button.ghost{background:#eef0ff;color:var(--p)}button.x{background:none;color:#c0c3d6;padding:4px 8px;font-size:18px}
+.day{margin:14px 0 4px;font-weight:700;color:var(--p)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f1f8}
+.time{background:#eef0ff;color:var(--p);font-weight:700;border-radius:10px;padding:6px 8px;font-size:13px;min-width:54px;text-align:center}
+.grow{flex:1}.sub{font-size:12px;color:var(--mu)}
+.chip{display:inline-block;background:#eef0ff;color:var(--p);border-radius:20px;padding:3px 10px;font-size:12px;margin:2px}
+.bar{height:8px;border-radius:8px;background:#eceefa;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2))}
+.sum{display:flex;justify-content:space-between;background:#eef0ff;border-radius:12px;padding:12px;margin-top:12px;font-weight:700}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;margin-bottom:10px}
+.b{max-width:80%;padding:9px 13px;border-radius:16px;background:#eef0ff;align-self:flex-start;word-break:break-word}
+.b.me{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;align-self:flex-end}
+.b .n{font-size:11px;opacity:.7;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -4px 20px #4f46e522;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav a{flex:1;text-align:center;font-size:11px;color:var(--mu);padding:6px 0;position:relative;cursor:pointer}
+nav a span{display:block;font-size:22px}nav a.on{color:var(--p);font-weight:700}
+nav .dot{position:absolute;top:2px;left:55%;background:#ef4444;color:#fff;border-radius:10px;font-size:10px;padding:1px 6px}
+.tab{display:none}.tab.on{display:block}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-150%);background:#1f2340;color:#fff;padding:12px 18px;border-radius:14px;z-index:9;transition:.35s;max-width:90%;box-shadow:0 6px 24px #0004}
+#toast.show{transform:translate(-50%,0)}
+#login{max-width:420px;margin:0 auto}#app{display:none}
+.empty{color:var(--mu);text-align:center;padding:14px;font-size:14px}
+</style></head><body>
+<div id="toast"></div>
+<div class="hero"><h1>✈️ みんなの旅プラン</h1><small id="heroSub">友達とリアルタイムで計画しよう</small><br><span class="count" id="count" style="display:none"></span></div>
+<main>
+<div class="card" id="login"><h3>ルームに参加</h3>
+<input id="uname" placeholder="あなたの名前"><input id="room" placeholder="ルームコード(例: kyoto-2027-abc)">
+<button style="width:100%;margin-top:8px" onclick="join()">参加 / 作成</button>
+<p class="sub">同じコードを入れた友達と予定・投票・チャットを共有します。</p></div>
+
+<div id="app">
+<div class="tab on" id="t-plan">
+ <div class="card"><h3>📍 予定を追加</h3>
+ <div class="row"><input id="day" type="number" min="1" value="1" class="w" aria-label="日目"><input id="time" type="time"></div>
+ <input id="place" placeholder="場所・内容"><input id="cost" type="number" inputmode="numeric" placeholder="費用(円)">
+ <button style="width:100%;margin-top:6px" onclick="addPlan()">追加</button></div>
+ <div class="card"><h3>🗓 スケジュール</h3><div id="plans"></div>
+ <div class="sum"><span id="total"></span><span id="split"></span></div></div>
+</div>
+<div class="tab" id="t-vote">
+ <div class="card"><h3>🗳 行き先の候補</h3><div class="row"><input id="cand" placeholder="候補地"><button class="w" style="flex:0 0 80px" onclick="addCand()">追加</button></div><div id="cands"></div></div>
+</div>
+<div class="tab" id="t-chat">
+ <div class="card"><h3>💬 チャット</h3><div class="chat" id="msgs"></div>
+ <div class="row"><input id="msg" placeholder="メッセージ" onkeydown="if(event.key==='Enter')addMsg()"><button style="flex:0 0 80px" onclick="addMsg()">送信</button></div></div>
+</div>
+<div class="tab" id="t-set">
+ <div class="card"><h3>🧳 旅行情報</h3><input id="title" placeholder="旅行名"><div class="row"><input id="start" type="date"><input id="end" type="date"></div>
+ <button style="width:100%;margin-top:6px" onclick="saveInfo()">保存</button></div>
+ <div class="card"><h3>👥 メンバー</h3><div id="members"></div><p class="sub" id="roomLabel"></p></div>
+ <div class="card"><h3>🔔 通知</h3><p class="sub" id="pushState"></p>
+ <button id="pushBtn" onclick="enablePush()">通知をオンにする</button>
+ <p class="sub">iPhoneはホーム画面に追加したアプリから許可してください。</p>
+ <button class="ghost" style="margin-top:8px" onclick="leave()">ルームを退出</button></div>
+</div>
+</div>
+</main>
+<nav id="nav" style="display:none">
+<a class="on" data-t="plan"><span>🗓</span>予定</a><a data-t="vote"><span>🗳</span>投票</a>
+<a data-t="chat"><span>💬</span>チャット<i class="dot" id="dot" style="display:none"></i></a><a data-t="set"><span>⚙️</span>設定</a></nav>
+
+<script type="module">
+const firebaseConfig={
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCGQmSYSurJehhQqGBn3e0n9x3yo9fu5Bk",
+  authDomain: "ryokoukeik.firebaseapp.com",
+  projectId: "ryokoukeik",
+  storageBucket: "ryokoukeik.firebasestorage.app",
+  messagingSenderId: "220373866153",
+  appId: "1:220373866153:web:da8b7fd5b12111f82abbb8",
+  measurementId: "G-FN9G48LL8N"
+};
+const VAPID_KEY="YOUR_WEB_PUSH_CERTIFICATE_KEY";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,setDoc,addDoc,deleteDoc,updateDoc,collection,onSnapshot,query,orderBy,arrayUnion,arrayRemove,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {getMessaging,getToken,onMessage,isSupported} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
+const app=initializeApp(firebaseConfig);
+const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let me='',room='',unsubs=[],members=[],plans=[],cands=[],msgs=[],info={},tab='plan',unread=0,firstMsgs=true;
+const col=n=>collection(db,'rooms',room,n);
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),3500)}
+function show(t){tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ if(t==='chat'){unread=0;render();setTimeout(()=>{const c=$('msgs');c.scrollTop=c.scrollHeight},50)}}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>show(a.dataset.t));
+
+window.join=async()=>{
+ me=$('uname').value.trim();room=$('room').value.trim().replace(/[\/\s]/g,'');
+ if(!me||!room)return alert('名前とルームコードを入力してください');
+ localStorage.setItem('tripUser',JSON.stringify({me,room}));
+ $('login').style.display='none';$('app').style.display='block';$('nav').style.display='flex';
+ $('roomLabel').textContent='ルーム: '+room+' / あなた: '+me;
+ await setDoc(doc(db,'rooms',room,'members',me),{name:me,joined:serverTimestamp()},{merge:true});
+ unsubs.push(onSnapshot(doc(db,'rooms',room),s=>{info=s.data()?.info||{};
+  $('title').value=info.t||'';$('start').value=info.s||'';$('end').value=info.e||'';
+  $('heroSub').textContent=info.t||'友達とリアルタイムで計画しよう';
+  const c=$('count');if(info.s){const d=Math.ceil((new Date(info.s)-new Date().setHours(0,0,0,0))/864e5);
+   c.style.display='inline-block';c.textContent=d>0?`出発まであと${d}日`:d===0?'🎉 今日出発!':'旅行中・おかえりなさい'}else c.style.display='none'}));
+ unsubs.push(onSnapshot(col('members'),s=>{members=s.docs.map(d=>d.data().name);render()}));
+ unsubs.push(onSnapshot(col('plans'),s=>{plans=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
+ unsubs.push(onSnapshot(col('cands'),s=>{cands=s.docs.map(d=>({id:d.id,...d.data()}));render()}));
+ unsubs.push(onSnapshot(query(col('msgs'),orderBy('at')),s=>{
+  if(!firstMsgs)s.docChanges().forEach(c=>{if(c.type==='added'&&c.doc.data().u!==me&&tab!=='chat'&&!c.doc.metadata.hasPendingWrites)unread++});
+  firstMsgs=false;msgs=s.docs.map(d=>d.data());render();if(tab==='chat'){const c=$('msgs');c.scrollTop=c.scrollHeight}}));
+ initPush();
+};
+window.leave=()=>{unsubs.forEach(u=>u());localStorage.removeItem('tripUser');location.reload()};
+window.saveInfo=async()=>{await setDoc(doc(db,'rooms',room),{info:{t:$('title').value,s:$('start').value,e:$('end').value}},{merge:true});toast('保存しました')};
+window.addPlan=async()=>{if(!$('place').value)return;
+ await addDoc(col('plans'),{d:+$('day').value||1,t:$('time').value||'',p:$('place').value,c:+$('cost').value||0,by:me,at:serverTimestamp()});
+ $('place').value='';$('cost').value='';toast('予定を追加しました')};
+window.delPlan=id=>deleteDoc(doc(db,'rooms',room,'plans',id));
+window.addCand=async()=>{const n=$('cand').value.trim();if(n)await addDoc(col('cands'),{n,v:[],by:me,at:serverTimestamp()});$('cand').value=''};
+window.vote=(id,has)=>updateDoc(doc(db,'rooms',room,'cands',id),{v:has?arrayRemove(me):arrayUnion(me)});
+window.addMsg=async()=>{const m=$('msg').value.trim();if(m)await addDoc(col('msgs'),{u:me,m,at:serverTimestamp()});$('msg').value=''};
+
+let messaging=null;
+async function initPush(){
+ const ok=await isSupported().catch(()=>false);
+ if(!ok||!('Notification' in window)){$('pushState').textContent='この端末・ブラウザは通知に対応していません。';$('pushBtn').style.display='none';return}
+ messaging=getMessaging(app);
+ onMessage(messaging,p=>{const d=p.data||{};if(d.title)toast(d.title+(d.body?' / '+d.body:''))});
+ if(Notification.permission==='granted'){await registerToken();updPush()}else updPush()}
+function updPush(){const g=Notification.permission;
+ $('pushState').textContent=g==='granted'?'✅ 通知はオンです。友達の予定追加・投票・メッセージが届きます。':g==='denied'?'🚫 ブラウザの設定で通知がブロックされています。':'友達の更新をプッシュ通知で受け取れます。';
+ $('pushBtn').style.display=g==='granted'?'none':'block'}
+async function registerToken(){
+ const reg=await navigator.serviceWorker.ready;
+ const token=await getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+ if(token)await setDoc(doc(db,'rooms',room,'tokens',token),{token,user:me,updated:serverTimestamp()},{merge:true})}
+window.enablePush=async()=>{try{const p=await Notification.requestPermission();if(p==='granted'){await registerToken();toast('通知をオンにしました 🔔')}updPush()}catch(e){toast('通知を設定できませんでした');console.error(e)}};
+
+function render(){
+ $('members').innerHTML=members.map(m=>`<span class="chip">${m===me?'👤 ':''}${esc(m)}</span>`).join('');
+ const days={};plans.forEach(p=>(days[p.d]=days[p.d]||[]).push(p));
+ $('plans').innerHTML=Object.keys(days).length?Object.keys(days).sort((a,b)=>a-b).map(d=>`<div class="day">Day ${d}</div>`+
+  days[d].sort((a,b)=>(a.t||'~').localeCompare(b.t||'~')).map(p=>`<div class="item"><div class="time">${esc(p.t)||'--:--'}</div><div class="grow"><div>${esc(p.p)}</div><div class="sub">${esc(p.by)}${p.c?' ・ '+p.c.toLocaleString()+'円':''}</div></div><button class="x" onclick="delPlan('${p.id}')">✕</button></div>`).join('')).join(''):'<div class="empty">まだ予定がありません</div>';
+ const tot=plans.reduce((a,p)=>a+(p.c||0),0),n=members.length||1;
+ $('total').textContent='合計 '+tot.toLocaleString()+'円';$('split').textContent='1人 約'+Math.ceil(tot/n).toLocaleString()+'円';
+ const mx=Math.max(1,...cands.map(c=>c.v.length));
+ $('cands').innerHTML=cands.length?cands.slice().sort((a,b)=>b.v.length-a.v.length).map(c=>{const has=c.v.includes(me);
+  return `<div class="item"><div class="grow"><b>${esc(c.n)}</b> <span class="sub">${c.v.length}票</span><div class="bar"><i style="width:${c.v.length/mx*100}%"></i></div><div class="sub">${c.v.map(esc).join(', ')}</div></div><button class="${has?'ghost':''}" onclick="vote('${c.id}',${has})">${has?'取消':'投票'}</button></div>`}).join(''):'<div class="empty">候補地を追加しましょう</div>';
+ $('msgs').innerHTML=msgs.map(m=>`<div class="b ${m.u===me?'me':''}"><span class="n">${esc(m.u)}</span>${esc(m.m)}</div>`).join('')||'<div class="empty">最初のメッセージを送ろう</div>';
+ const d=$('dot');d.style.display=unread?'block':'none';d.textContent=unread;
+}
+const saved=JSON.parse(localStorage.getItem('tripUser')||'null');
+if(saved){$('uname').value=saved.me;$('room').value=saved.room}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
+</script></body></html>
